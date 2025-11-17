@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: hospital-db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: hospital
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - hospital-network
+
+  backend:
+    image: spring-backend:v1   # your built image
+    container_name: hospital-backend
+    depends_on:
+      - mysql
+    ports:
+      - "8085:8081"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/hospital
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD:root
+    networks:
+      - hospital-network
+
+networks:
+  hospital-network:
+
+volumes:
+  mysql_data:
